@@ -1,7 +1,7 @@
 # HtmlText - 富文本解析工具
 
 Android 实现自定义HtmlTagHandler解析器
-https://my.oschina.net/ososchina/blog/3018393
+https://juejin.cn/post/7314233955371991075
 
 <br/>
 本项目旨在解决Android 提供的Html文本功能扩展和处理问题。
