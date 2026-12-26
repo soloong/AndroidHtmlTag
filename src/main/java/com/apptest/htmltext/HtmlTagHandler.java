@@ -3,7 +3,6 @@ package com.apptest.htmltext;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.Html;
-import android.util.ArrayMap;
 import android.util.Log;
 
 import com.apptest.htmltext.itag.HtmlTag;
@@ -15,6 +14,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -37,8 +37,8 @@ public class HtmlTagHandler implements Html.TagHandler, Html.ImageGetter, Conten
     public HtmlTagHandler() {
         String orginalContentHandlerTag = "br|p|ul|li|div|span|strong|b|em|cite|dnf|i|big|small|font|blockquote|tt|a|u|del|s|strike|sup|sub|h1|h2|h3|h4|h5|h6|img";
 //原android.text.Html类中可以解析的标签
-        orginalTags = Arrays.asList(orginalContentHandlerTag.split("|"));
-        tagHandlerMap = new ArrayMap<>();
+        orginalTags = Arrays.asList(orginalContentHandlerTag.split("\\|"));
+        tagHandlerMap = new HashMap<>();
     }
 
     //注册解析器
@@ -82,7 +82,7 @@ public class HtmlTagHandler implements Html.TagHandler, Html.ImageGetter, Conten
     }
 
     private void endHandleTag(String tag, Editable output, XMLReader xmlReader) {
-        if (tag.equalsIgnoreCase(tag)) {
+        if (H5_TAG.equalsIgnoreCase(tag) && originalXmlReader != null) {
             count--;
             if (count == 0) {
                 this.originalXmlReader.setContentHandler(this.orginalContentHandler);

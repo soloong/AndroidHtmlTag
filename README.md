@@ -4,6 +4,10 @@
 
 AndroidHtmlTag lets you register HTML tags and turn their attributes into native Android spans. Pass the resulting `Spanned` directly to a `TextView`.
 
+**Android 4.2 / API 17+** · [Download AAR](https://github.com/soloong/AndroidHtmlTag/releases/latest)
+
+Use it for styled numbers, status labels and translated message templates in native Android views. A custom tag can read attributes such as a status or color and apply spans to the text it encloses.
+
 For example, a delivery message can highlight the pickup code even when the wording or the length of the code changes. The markup determines the range, so your app never has to count characters.
 
 ```html
@@ -14,7 +18,9 @@ Only **4829** gets dark teal text, a pale cyan background and an underline.
 
 ## Add the library
 
-Clone the library into the root of an existing Android project. The module requires **API 23+**.
+For the quickest setup, put the release AAR in your app's `libs/` directory and add `implementation files("libs/androidhtmltag-v0.1.0.aar")` to the app dependencies.
+
+To build from source, clone the library into the root of an existing Android project. The module requires **API 17+**.
 
 ```sh
 git clone https://github.com/soloong/AndroidHtmlTag.git
@@ -64,7 +70,7 @@ class PickupMessage {
 }
 ```
 
-Call `PickupMessage.show(textView, "4829")`. The three-argument overload works on API 23. On API 24+ you can also use `Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY, null, handler)`.
+Call `PickupMessage.show(textView, "4829")`. The three-argument overload works on API 17. On API 24+ you can also use `Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY, null, handler)`.
 
 ### Inline styles in SpanTag
 

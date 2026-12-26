@@ -9,8 +9,6 @@ import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 
-import androidx.annotation.Nullable;
-
 import com.apptest.htmltext.span.TextFontSpan;
 import com.apptest.htmltext.itag.HtmlTag;
 
@@ -46,7 +44,6 @@ public class SpanTag extends HtmlTag {
         return cssVal;
     }
 
-    @Nullable
     private static String getHtmlCssValue(String style, String cssName) {
         if (TextUtils.isEmpty(style)) return null;
         final String[] keyValueSet = style.toLowerCase().split(";");

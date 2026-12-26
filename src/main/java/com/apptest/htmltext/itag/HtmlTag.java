@@ -4,12 +4,10 @@ import android.content.Context;
 import android.graphics.Color;
 import android.text.Editable;
 import android.text.Spanned;
-import android.util.ArrayMap;
-
-import androidx.annotation.ColorInt;
 
 import org.xml.sax.Attributes;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public abstract class HtmlTag {
@@ -27,7 +25,7 @@ public abstract class HtmlTag {
     private static final Map<String, Integer> sColorNameMap;
 
     static {
-        sColorNameMap = new ArrayMap<String, Integer>();
+        sColorNameMap = new HashMap<>();
         sColorNameMap.put("black", Color.BLACK);
         sColorNameMap.put("darkgray", Color.DKGRAY);
         sColorNameMap.put("gray", Color.GRAY);
@@ -56,7 +54,6 @@ public abstract class HtmlTag {
 
     }
 
-    @ColorInt
     public static int getHtmlColor(String colorString) {
 
         if (sColorNameMap.containsKey(colorString.toLowerCase())) {
@@ -67,7 +64,6 @@ public abstract class HtmlTag {
         return parseHtmlColor(colorString.toLowerCase());
     }
 
-    @ColorInt
     public static int parseHtmlColor(String colorString) {
 
         if (colorString.charAt(0) == '#') {

@@ -12,9 +12,15 @@ AndroidHtmlTag 让你为 HTML 标签注册处理器，把标签属性转换成 A
 
 只有 **4829** 会显示为深青色文字，带浅青色背景和下划线。
 
+**Android 4.2 / API 17 起** · [下载 AAR](https://github.com/soloong/AndroidHtmlTag/releases/latest)
+
+适合用原生 TextView 展示订单状态、价格、验证码等模板文字。把变化的部分包在自定义标签里，标签处理器就能读到属性，并给这段文字添加样式。翻译调整了语序，也无需重新计算字符位置。
+
 ## 接入项目
 
-在已有 Android 工程的根目录下克隆这个库。模块最低支持 **API 23**。
+可直接将 Release 的 AAR 放入应用的 `libs/`，并在应用依赖中添加 `implementation files("libs/androidhtmltag-v0.1.0.aar")`。
+
+如果希望从源码接入，在已有 Android 工程的根目录下克隆这个库。模块最低支持 **API 17**。
 
 ```sh
 git clone https://github.com/soloong/AndroidHtmlTag.git
@@ -64,7 +70,7 @@ class PickupMessage {
 }
 ```
 
-调用 `PickupMessage.show(textView, "4829")` 即可。示例用三参数重载兼容 API 23。API 24 及以上也可以使用 `Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY, null, handler)`。
+调用 `PickupMessage.show(textView, "4829")` 即可。示例用三参数重载兼容 API 17。API 24 及以上也可以使用 `Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY, null, handler)`。
 
 ### SpanTag 的行内样式
 
