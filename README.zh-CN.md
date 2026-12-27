@@ -16,31 +16,42 @@ AndroidHtmlTag 让你为 HTML 标签注册处理器，把标签属性转换成 A
 
 适合用原生 TextView 展示订单状态、价格、验证码等模板文字。把变化的部分包在自定义标签里，标签处理器就能读到属性，并给这段文字添加样式。翻译调整了语序，也无需重新计算字符位置。
 
-## 接入项目
+## 运行 Demo
 
-可直接将 Release 的 AAR 放入应用的 `libs/`，并在应用依赖中添加 `implementation files("libs/androidhtmltag-v0.1.0.aar")`。
+`:demo` 内置 **15 个可运行示例**，分为行内样式、自定义标签和真实文案。点击 **View HTML** 展开原始代码，点击 **Try this** 将示例载入 Playground，可以编辑 HTML 并在原生 `TextView` 中查看结果。
 
-如果希望从源码接入，在已有 Android 工程的根目录下克隆这个库。模块最低支持 **API 17**。
+<img src="docs/images/demo-gallery.png" width="295" alt="示例列表中的取件码富文本效果"> <img src="docs/images/demo-playground.png" width="295" alt="HTML 编辑器与原生 TextView 预览">
+
+| 示例 | 展示内容 |
+| --- | --- |
+| 取件码、折扣价格、中文取件通知、用量比例 | 数字或句子变化时，样式仍跟随标签包住的范围 |
+| 文字颜色、背景高亮、文字装饰 | 长短十六进制颜色、命名颜色、下划线和删除线 |
+| 订单状态、多种状态、默认状态 | Demo 自定义标签 `<status state="…">` 读取属性并生成原生 Span |
+| 单图点击、双图点击、缺失图片 | 图片跟随文字基线，各自触发对应回调；缺图时显示替代文字 |
+| 原生 HTML 混排、用户文本转义 | 粗体、斜体和换行可以和自定义样式一起显示；转义后的文本原样显示 |
+
+用 Android Studio 打开**仓库根目录**，配置 JDK 17 和 Android SDK Platform 35，选择 `demo` 在 API 17 以上的设备或模拟器运行。也可以用命令行构建：
 
 ```sh
-git clone https://github.com/soloong/AndroidHtmlTag.git
+./gradlew :htmltag:assembleRelease :demo:assembleDebug
+adb install -r demo/build/outputs/apk/debug/demo-debug.apk
 ```
 
-在 `settings.gradle` 中引入模块，再给应用添加依赖。下面使用 Groovy 写法。
+Android Library 位于 [`htmltag/`](htmltag/)，产物是 `htmltag/build/outputs/aar/htmltag-release.aar`。示例应用在 [`demo/`](demo/)。连接测试设备或模拟器后，可以运行 `./gradlew :demo:connectedDebugAndroidTest` 核对示例及 Span 范围。
+
+## 接入项目
+
+可以使用 [GitHub Releases](https://github.com/soloong/AndroidHtmlTag/releases/latest) 上的 AAR，或使用上面从源码构建的 AAR。将文件放入应用模块的 `libs/`，依赖项使用实际的文件名：
+
+已发布的 v0.1.0 AAR 早于下文的图片 API。使用 `ClickableImageTag` 和 `BaselineImageSpan` 时，请构建当前源码。
 
 ```groovy
-// settings.gradle
-include ':AndroidHtmlTag'
-```
-
-```groovy
-// app/build.gradle
 dependencies {
-    implementation project(':AndroidHtmlTag')
+    implementation files('libs/htmltag-release.aar')
 }
 ```
 
-模块当前使用 SDK 29。如果构建工具要求声明 `namespace`，可使用清单中的 `com.apptest.cmcn.htmltext`。Java 类的包名是 `com.apptest.htmltext`。
+从源码接入时，在应用工程的 `settings.gradle` 中将模块目录指向此仓库的 `htmltag/`，然后添加 `implementation project(':htmltag')`。库最低支持 **API 17**，Android namespace 为 `com.apptest.cmcn.htmltext`，Java API 包名仍为 `com.apptest.htmltext`。
 
 ## 在 TextView 中显示取件码
 
@@ -127,13 +138,41 @@ handler.registerTag("pickup", new PickupTag(view.getContext()));
 String html = "<html>请凭取件码「<pickup>" + Html.escapeHtml(code) + "</pickup>」取件。</html>";
 ```
 
+## 可点击的内联图片
+
+Library 提供 `ClickableImageTag`。把它注册到 `img`，用 `Html.ImageGetter` 返回本地资源或已缓存的 `Drawable`，通过 `action` 区分点击行为。下面的 `parcelDrawable` 和 `openParcelDetails` 由应用提供。
+
+```java
+import android.graphics.drawable.Drawable;
+import android.text.Html;
+import android.text.method.LinkMovementMethod;
+import com.apptest.htmltext.HtmlTagHandler;
+import com.apptest.htmltext.tags.ClickableImageTag;
+
+HtmlTagHandler handler = new HtmlTagHandler();
+handler.registerTag("img", new ClickableImageTag(
+        textView.getContext(),
+        source -> "parcel".equals(source) ? parcelDrawable : null,
+        (view, source, action) -> openParcelDetails(action)));
+textView.setText(Html.fromHtml(
+        "<html>Delivery <img src='parcel' alt='Parcel' action='open-parcel'></html>",
+        null, handler));
+textView.setMovementMethod(LinkMovementMethod.getInstance());
+```
+
+图片能解析且有 `action` 时才添加点击回调。找不到图片时显示 `alt`，没有 `alt` 时省略图片。应用负责加载图片和处理点击，库本身不负责下载或打开链接。
+
+<img src="docs/images/demo-inline-images.png" width="295" alt="Demo 点击内联图片后的回调结果">
+
+[BaselineImageSpan](htmltag/src/main/java/com/apptest/htmltext/span/BaselineImageSpan.java) 也随 AAR 提供。它把绘制边界的底部贴到文字基线，保留文字下伸部分的行高。直接用于 `Spannable` 时，先给 Drawable 设置非空 bounds。可点击图片默认使用同一个 Span。
+
 ## 实现原理
 
-1. Android 的 `Html.TagHandler` 回调能拿到 `XMLReader`，却没有直接提供标签属性。[HtmlTagHandler](src/main/java/com/apptest/htmltext/HtmlTagHandler.java) 在遇到 `<html>` 时保存原有的 SAX `ContentHandler`，临时接收解析事件。
-2. 遇到已注册的开始标签时，`startHandleTag` 会收到标签属性和共享的 `Editable`。[SpanTag](src/main/java/com/apptest/htmltext/tags/SpanTag.java) 读取 `style` 并标记当前位置。随后 Android 继续向同一缓冲区追加文字。
+1. Android 的 `Html.TagHandler` 回调能拿到 `XMLReader`，却没有直接提供标签属性。[HtmlTagHandler](htmltag/src/main/java/com/apptest/htmltext/HtmlTagHandler.java) 在遇到 `<html>` 时保存原有的 SAX `ContentHandler`，临时接收解析事件。
+2. 遇到已注册的开始标签时，`startHandleTag` 会收到标签属性和共享的 `Editable`。[SpanTag](htmltag/src/main/java/com/apptest/htmltext/tags/SpanTag.java) 读取 `style` 并标记当前位置。随后 Android 继续向同一缓冲区追加文字。
 3. 遇到结束标签时，`endHandleTag` 把临时标记替换为覆盖这段文字的 Span。最外层 `</html>` 闭合后恢复原处理器。
 
-[掘金原文《Android 实现 HTML CSS 富文本解析引擎》](https://juejin.cn/post/7314233955371991075) 用 `SectionTag` 演示扩展方式。仓库中对应的示例类是 [SpanTag](src/main/java/com/apptest/htmltext/tags/SpanTag.java)。
+[掘金原文《Android 实现 HTML CSS 富文本解析引擎》](https://juejin.cn/post/7314233955371991075) 用 `SectionTag` 演示扩展方式。仓库中对应的示例类是 [SpanTag](htmltag/src/main/java/com/apptest/htmltext/tags/SpanTag.java)。
 
 ## 许可证
 
