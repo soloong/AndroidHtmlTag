@@ -12,7 +12,7 @@ AndroidHtmlTag 让你为 HTML 标签注册处理器，把标签属性转换成 A
 
 只有 **4829** 会显示为深青色文字，带浅青色背景和下划线。
 
-**Android 4.2 / API 17 起** · [下载 AAR](https://github.com/soloong/AndroidHtmlTag/releases/latest)
+**Android 4.2 / API 17 起** · [下载 AAR](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-v0.2.0.aar) · [下载 Demo APK](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-demo-v0.2.0.apk) · [全部版本](https://github.com/soloong/AndroidHtmlTag/releases)
 
 适合用原生 TextView 展示订单状态、价格、验证码等模板文字。把变化的部分包在自定义标签里，标签处理器就能读到属性，并给这段文字添加样式。翻译调整了语序，也无需重新计算字符位置。
 
@@ -30,7 +30,7 @@ AndroidHtmlTag 让你为 HTML 标签注册处理器，把标签属性转换成 A
 | 单图点击、双图点击、缺失图片 | 图片跟随文字基线，各自触发对应回调；缺图时显示替代文字 |
 | 原生 HTML 混排、用户文本转义 | 粗体、斜体和换行可以和自定义样式一起显示；转义后的文本原样显示 |
 
-用 Android Studio 打开**仓库根目录**，配置 JDK 17 和 Android SDK Platform 35，选择 `demo` 在 API 17 以上的设备或模拟器运行。也可以用命令行构建：
+可直接在 Android 设备上安装 [Demo APK](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-demo-v0.2.0.apk) 体验示例。从源码构建时，用 Android Studio 打开**仓库根目录**，配置 JDK 17 和 Android SDK Platform 35，选择 `demo` 在 API 17 以上的设备或模拟器运行。也可以用命令行构建：
 
 ```sh
 ./gradlew :htmltag:assembleRelease :demo:assembleDebug
@@ -41,15 +41,15 @@ Android Library 位于 [`htmltag/`](htmltag/)，产物是 `htmltag/build/outputs
 
 ## 接入项目
 
-可以使用 [GitHub Releases](https://github.com/soloong/AndroidHtmlTag/releases/latest) 上的 AAR，或使用上面从源码构建的 AAR。将文件放入应用模块的 `libs/`，依赖项使用实际的文件名：
-
-已发布的 v0.1.0 AAR 早于下文的图片 API。使用 `ClickableImageTag` 和 `BaselineImageSpan` 时，请构建当前源码。
+下载 [`androidhtmltag-v0.2.0.aar`](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-v0.2.0.aar)，放入应用模块的 `libs/` 目录：
 
 ```groovy
 dependencies {
-    implementation files('libs/htmltag-release.aar')
+    implementation files('libs/androidhtmltag-v0.2.0.aar')
 }
 ```
+
+此版本已包含 `ClickableImageTag` 和 `BaselineImageSpan`。使用本地构建的 AAR 时，将依赖中的文件名改成 `htmltag-release.aar`。
 
 从源码接入时，在应用工程的 `settings.gradle` 中将模块目录指向此仓库的 `htmltag/`，然后添加 `implementation project(':htmltag')`。库最低支持 **API 17**，Android namespace 为 `com.apptest.cmcn.htmltext`，Java API 包名仍为 `com.apptest.htmltext`。
 

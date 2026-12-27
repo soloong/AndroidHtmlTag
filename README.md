@@ -4,7 +4,7 @@
 
 AndroidHtmlTag lets you register HTML tags and turn their attributes into native Android spans. Pass the resulting `Spanned` directly to a `TextView`.
 
-**Android 4.2 / API 17+** · [Download AAR](https://github.com/soloong/AndroidHtmlTag/releases/latest)
+**Android 4.2 / API 17+** · [Download AAR](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-v0.2.0.aar) · [Download Demo APK](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-demo-v0.2.0.apk) · [All releases](https://github.com/soloong/AndroidHtmlTag/releases)
 
 Use it for styled numbers, status labels and translated message templates in native Android views. A custom tag can read attributes such as a status or color and apply spans to the text it encloses.
 
@@ -30,7 +30,7 @@ The `:demo` app shows **15 runnable examples** grouped into inline styles, custo
 | Single image, two images, missing image | Tap inline images to trigger distinct actions. The images sit on the text baseline and missing images fall back to alt text. |
 | Android HTML alongside custom tags, escaped customer text | Standard bold, italics and line breaks work alongside a custom span. Escaped markup stays visible as text. |
 
-Open the **repository root** in Android Studio using JDK 17 and Android SDK Platform 35, then run the `demo` configuration on an API 17+ device or emulator. Or build from the command line:
+Install the [Demo APK](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-demo-v0.2.0.apk) on an Android device to try the examples. To build it yourself, open the **repository root** in Android Studio using JDK 17 and Android SDK Platform 35, then run the `demo` configuration on an API 17+ device or emulator. Or build from the command line:
 
 ```sh
 ./gradlew :htmltag:assembleRelease :demo:assembleDebug
@@ -41,15 +41,15 @@ The Android Library is in [`htmltag/`](htmltag/) and builds to `htmltag/build/ou
 
 ## Add the library
 
-Use either the AAR from [GitHub Releases](https://github.com/soloong/AndroidHtmlTag/releases/latest) or the AAR built above. Put it in your app's `libs/` directory and reference its actual filename:
-
-The published v0.1.0 AAR predates the image APIs below. Build the current source for `ClickableImageTag` and `BaselineImageSpan`.
+Download [`androidhtmltag-v0.2.0.aar`](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-v0.2.0.aar) and put it in your app's `libs/` directory:
 
 ```groovy
 dependencies {
-    implementation files('libs/htmltag-release.aar')
+    implementation files('libs/androidhtmltag-v0.2.0.aar')
 }
 ```
+
+This release includes `ClickableImageTag` and `BaselineImageSpan`. For a locally built AAR, use `htmltag-release.aar` as the filename in your dependency.
 
 To use the source instead, point a project in your app's `settings.gradle` at the checkout's `htmltag/` directory, then depend on `project(':htmltag')`. The library supports **API 17+**. Its Android namespace is `com.apptest.cmcn.htmltext`, and the Java API is under `com.apptest.htmltext`.
 
