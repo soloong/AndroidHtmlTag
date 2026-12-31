@@ -1,6 +1,6 @@
 # AndroidHtmlTag
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [Maven Central · 1.0.0](https://central.sonatype.com/artifact/io.github.soloong/htmltag/1.0.0)
 
 ## One message, two renderers
 
@@ -8,18 +8,36 @@ A checkout screen may still use TextView while the order history has moved to Co
 
 [Integration guide](docs/guide.md) · [API 31 measurements](docs/benchmarks.md) · [Release checks](docs/release.md)
 
-### Try 1.0.0 locally
+### Maven Central
 
-The 1.0.0 coordinates below refer to the **local staging repository**. The v0.2.0 downloads further down contain only the legacy API. Build the repository with `./gradlew stageCentral`, then use `./gradlew -PuseStaging :comparison:assembleDebug` to test the packaged libraries. For an external app, add the staging directory to its repositories alongside Google and Maven Central.
+Choose the 1.0.0 modules for your UI. This example uses both Kotlin TextView and Compose. Keep only the dependencies you need.
+
+| Module | Use |
+| --- | --- |
+| [htmltag](https://central.sonatype.com/artifact/io.github.soloong/htmltag/1.0.0) | TextView for Java or Kotlin (API 17+) |
+| [htmltag-ktx](https://central.sonatype.com/artifact/io.github.soloong/htmltag-ktx/1.0.0) | TextView `setHtmlTag` extension and async images, includes `htmltag` |
+| [htmltag-compose](https://central.sonatype.com/artifact/io.github.soloong/htmltag-compose/1.0.0) | Jetpack Compose `HtmlTagText` (API 21+) |
+| [htmltag-core](https://central.sonatype.com/artifact/io.github.soloong/htmltag-core/1.0.0) | Standalone Java parser, included transitively by the renderers |
 
 ```kotlin
-// settings.gradle.kts → dependencyResolutionManagement.repositories
-maven { url = uri("../AndroidHtmlTag/build/central-staging") }
-
-// app/build.gradle.kts → dependencies
-implementation("io.github.soloong:htmltag-ktx:1.0.0")     // TextView + Kotlin
-implementation("io.github.soloong:htmltag-compose:1.0.0") // Compose
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
 ```
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("io.github.soloong:htmltag-ktx:1.0.0")
+    implementation("io.github.soloong:htmltag-compose:1.0.0")
+}
+```
+
+Remove any local v0.2.0 AAR or duplicate source-module dependency before switching to Maven Central.
 
 ```kotlin
 val html = "<badge>Ready</badge>  <s>$29</s>  <span size='20sp' color='#00735E'>$19</span>"
@@ -119,7 +137,7 @@ adb install -r demo/build/outputs/apk/debug/demo-debug.apk
 
 The Android Library is in [`htmltag/`](htmltag/) and builds to `htmltag/build/outputs/aar/htmltag-release.aar`. The sample app is in [`demo/`](demo/). Run the example-and-span checks with `./gradlew :demo:connectedDebugAndroidTest` on a connected test device or emulator.
 
-## Add the library
+## Legacy v0.2.0 AAR (optional)
 
 Download [`androidhtmltag-v0.2.0.aar`](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-v0.2.0.aar) and put it in your app's `libs/` directory:
 
@@ -129,7 +147,7 @@ dependencies {
 }
 ```
 
-The v0.2.0 AAR includes `ClickableImageTag` and `BaselineImageSpan`. For shared templates, use the source modules above. A standalone AAR built from this checkout does not bundle `core/build/libs/core.jar` or other dependencies.
+The v0.2.0 AAR includes `ClickableImageTag` and `BaselineImageSpan`. For shared templates, use the 1.0.0 Maven Central dependencies above. A standalone AAR built from this checkout does not bundle `core/build/libs/core.jar` or other dependencies.
 
 The original Java API remains under `com.apptest.htmltext` with the Android namespace `com.apptest.cmcn.htmltext`. TextView-only apps can omit the Compose module.
 
@@ -242,7 +260,7 @@ textView.setMovementMethod(LinkMovementMethod.getInstance());
 
 A resolved image with an `action` receives a click callback. If an image cannot be resolved, the tag displays `alt` when provided. The application owns image loading and click actions.
 
-In the source version, add `align="center"` to an `img` handled by `ClickableImageTag` to center its bounds between the font’s ascent and descent. Icons of different heights share a center. Omitting the attribute keeps the original baseline alignment. The v0.2.0 download only supports baseline alignment.
+In 1.0.0, add `align="center"` to an `img` handled by `ClickableImageTag` to center its bounds between the font’s ascent and descent. Icons of different heights share a center. Omitting the attribute keeps the original baseline alignment. The v0.2.0 download only supports baseline alignment.
 
 <img src="docs/images/demo-inline-images.png" width="295" alt="An image in the Demo after the tap callback runs">
 

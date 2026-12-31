@@ -1,6 +1,6 @@
 # AndroidHtmlTag
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · [Maven Central · 1.0.0](https://central.sonatype.com/artifact/io.github.soloong/htmltag/1.0.0)
 
 ## 一份业务文案，两套原生界面
 
@@ -8,18 +8,36 @@
 
 [接入指南](docs/guide.zh-CN.md) · [API 31 实测](docs/benchmarks.zh-CN.md) · [发布检查](docs/release.md)
 
-### 在本地体验 1.0.0
+### Maven Central
 
-以下 1.0.0 坐标来自**本地暂存仓库**。页面下方的 v0.2.0 下载只包含旧接口。先运行 `./gradlew stageCentral`，再运行 `./gradlew -PuseStaging :comparison:assembleDebug` 验证打包后的依赖。外部应用需在 Google 和 Maven Central 之外添加暂存目录。
+按界面类型选择 1.0.0 模块。下例同时使用 Kotlin TextView 和 Compose，只用一种界面时保留对应的一行即可。
+
+| 模块 | 用途 |
+| --- | --- |
+| [htmltag](https://central.sonatype.com/artifact/io.github.soloong/htmltag/1.0.0) | Java 或 Kotlin 使用 TextView（API 17 起） |
+| [htmltag-ktx](https://central.sonatype.com/artifact/io.github.soloong/htmltag-ktx/1.0.0) | TextView 的 `setHtmlTag` 扩展和异步图片，已包含 `htmltag` |
+| [htmltag-compose](https://central.sonatype.com/artifact/io.github.soloong/htmltag-compose/1.0.0) | Jetpack Compose 的 `HtmlTagText`（API 21 起） |
+| [htmltag-core](https://central.sonatype.com/artifact/io.github.soloong/htmltag-core/1.0.0) | 只需 Java 解析器时单独引入，以上模块均已传递依赖它 |
 
 ```kotlin
-// settings.gradle.kts → dependencyResolutionManagement.repositories
-maven { url = uri("../AndroidHtmlTag/build/central-staging") }
-
-// app/build.gradle.kts → dependencies
-implementation("io.github.soloong:htmltag-ktx:1.0.0")     // TextView + Kotlin
-implementation("io.github.soloong:htmltag-compose:1.0.0") // Compose
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
 ```
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("io.github.soloong:htmltag-ktx:1.0.0")
+    implementation("io.github.soloong:htmltag-compose:1.0.0")
+}
+```
+
+如果以前手动引入过 v0.2.0 AAR 或同名源码模块，请先移除旧依赖，避免重复类。
 
 ```kotlin
 val html = "<badge>Ready</badge>  <s>$29</s>  <span size='20sp' color='#00735E'>$19</span>"
@@ -119,7 +137,7 @@ adb install -r demo/build/outputs/apk/debug/demo-debug.apk
 
 Android Library 位于 [`htmltag/`](htmltag/)，产物是 `htmltag/build/outputs/aar/htmltag-release.aar`。示例应用在 [`demo/`](demo/)。连接测试设备或模拟器后，可以运行 `./gradlew :demo:connectedDebugAndroidTest` 核对示例及 Span 范围。
 
-## 接入项目
+## 可选的旧版 v0.2.0 AAR
 
 下载 [`androidhtmltag-v0.2.0.aar`](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-v0.2.0.aar)，放入应用模块的 `libs/` 目录：
 
@@ -129,7 +147,7 @@ dependencies {
 }
 ```
 
-v0.2.0 的 AAR 包含 `ClickableImageTag` 和 `BaselineImageSpan`。使用共享模板时建议按上文接入源码模块。当前源码单独构建的 AAR 不包含 `core/build/libs/core.jar` 和其他依赖。
+v0.2.0 的 AAR 包含 `ClickableImageTag` 和 `BaselineImageSpan`。使用共享模板时请按上文引入 Maven Central 1.0.0 依赖。当前源码单独构建的 AAR 不包含 `core/build/libs/core.jar` 和其他依赖。
 
 原有 Java API 包名仍为 `com.apptest.htmltext`，Android namespace 为 `com.apptest.cmcn.htmltext`。只用 TextView 的项目可以省略 Compose 模块。
 
@@ -242,7 +260,7 @@ textView.setMovementMethod(LinkMovementMethod.getInstance());
 
 图片能解析且有 `action` 时才添加点击回调。找不到图片时显示 `alt`，没有 `alt` 时省略图片。应用负责加载图片和处理点击，库本身不负责下载或打开链接。
 
-在源码版中，给 `ClickableImageTag` 处理的 `img` 加上 `align="center"`，图标就会以字体上升线和下降线的中点为中心。不同高度的图标也能对齐。省略该属性时沿用基线对齐。v0.2.0 下载版仅支持基线对齐。
+在 1.0.0 中，给 `ClickableImageTag` 处理的 `img` 加上 `align="center"`，图标就会以字体上升线和下降线的中点为中心。不同高度的图标也能对齐。省略该属性时沿用基线对齐。v0.2.0 下载版仅支持基线对齐。
 
 <img src="docs/images/demo-inline-images.png" width="295" alt="Demo 点击内联图片后的回调结果">
 
