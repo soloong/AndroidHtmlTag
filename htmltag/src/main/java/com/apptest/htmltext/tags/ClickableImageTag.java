@@ -9,10 +9,12 @@ import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
+import android.text.style.ImageSpan;
 import android.view.View;
 
 import com.apptest.htmltext.itag.HtmlTag;
 import com.apptest.htmltext.span.BaselineImageSpan;
+import com.apptest.htmltext.span.CenteredImageSpan;
 
 import org.xml.sax.Attributes;
 
@@ -56,7 +58,9 @@ public final class ClickableImageTag extends HtmlTag {
         text.append(TextUtils.isEmpty(alt) ? "\uFFFC" : alt);
         int end = text.length();
         int flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
-        BaselineImageSpan span = new BaselineImageSpan(image, source);
+        ImageSpan span = "center".equalsIgnoreCase(attributes.getValue("", "align"))
+                ? new CenteredImageSpan(image, source)
+                : new BaselineImageSpan(image, source);
         if (Build.VERSION.SDK_INT >= 30 && !TextUtils.isEmpty(alt)) {
             span.setContentDescription(alt);
         }

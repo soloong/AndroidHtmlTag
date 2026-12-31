@@ -81,7 +81,7 @@ The `:demo` app shows **15 runnable examples** grouped into inline styles, custo
 | Pickup code, price drop, Chinese pickup notice and storage quota | Markup applies styles to the specified text even when the value or wording changes. |
 | Foreground colors, background highlight and text decoration | Long and short hex colors, a named color, underlines, and strike-through. |
 | Order status, status palette and default status | The Demo's custom `<status state="…">` tag reads attributes and maps them to native spans. |
-| Single image, two images, missing image | Tap inline images to trigger distinct actions. The images sit on the text baseline and missing images fall back to alt text. |
+| Single image, two images, missing image | Tap inline images to trigger distinct actions. The source demo centers icons vertically and shows alt text for missing images. |
 | Android HTML alongside custom tags, escaped customer text | Standard bold, italics and line breaks work alongside a custom span. Escaped markup stays visible as text. |
 
 Install the [Demo APK](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-demo-v0.2.0.apk) on an Android device to try the examples. To build it yourself, open the **repository root** in Android Studio using JDK 17 and Android SDK Platform 35, then run the `demo` configuration on an API 17+ device or emulator. Or build from the command line:
@@ -209,12 +209,14 @@ handler.registerTag("img", new ClickableImageTag(
         source -> "parcel".equals(source) ? parcelDrawable : null,
         (view, source, action) -> openParcelDetails(action)));
 textView.setText(Html.fromHtml(
-        "<html>Delivery <img src='parcel' alt='Parcel' action='open-parcel'></html>",
+        "<html>Delivery <img src='parcel' alt='Parcel' align='center' action='open-parcel'></html>",
         null, handler));
 textView.setMovementMethod(LinkMovementMethod.getInstance());
 ```
 
 A resolved image with an `action` receives a click callback. If an image cannot be resolved, the tag displays `alt` when provided. The application owns image loading and click actions.
+
+In the source version, add `align="center"` to an `img` handled by `ClickableImageTag` to center its bounds between the font’s ascent and descent. Icons of different heights share a center. Omitting the attribute keeps the original baseline alignment. The v0.2.0 download only supports baseline alignment.
 
 <img src="docs/images/demo-inline-images.png" width="295" alt="An image in the Demo after the tap callback runs">
 

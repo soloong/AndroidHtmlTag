@@ -58,11 +58,11 @@ final class Examples {
             new Example(CONTENT, "Escaped customer text", "Html.escapeHtml keeps customer text literal inside the tag.",
                     "Assigned to <section style='color:#6D28D9'>" + Html.escapeHtml("R&D <North>")
                             + "</section>."),
-            new Example(CUSTOM, "Tap an inline image", "The parcel icon is clickable and sits on the same baseline as the text.",
-                    "Delivery <img src='parcel' alt='Parcel' action='open-parcel'> Tap the icon."),
+            new Example(CUSTOM, "Tap an inline image", "The parcel icon is centered vertically with the text.",
+                    "Delivery <img src='parcel' alt='Parcel' align='center' action='open-parcel'> Tap the icon."),
             new Example(CUSTOM, "Two clickable images", "Each image reports a different action.",
-                    "Parcel <img src='parcel' alt='Parcel' action='open-parcel'> &nbsp; "
-                            + "Info <img src='details' alt='Details' action='open-details'>"),
+                    "Parcel <img src='parcel' alt='Parcel' align='center' action='open-parcel'> &nbsp; "
+                            + "Info <img src='details' alt='Details' align='center' action='open-details'>"),
             new Example(CUSTOM, "Missing image", "Unavailable images fall back to their alt text.",
                     "Attachment: <img src='unavailable' alt='Delivery photo' action='open-photo'>.")
     ));

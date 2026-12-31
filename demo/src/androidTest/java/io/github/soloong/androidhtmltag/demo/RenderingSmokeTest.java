@@ -31,6 +31,7 @@ import android.widget.TextView;
 
 import com.apptest.htmltext.HtmlTagHandler;
 import com.apptest.htmltext.span.BaselineImageSpan;
+import com.apptest.htmltext.span.CenteredImageSpan;
 import com.apptest.htmltext.span.TextFontSpan;
 import com.apptest.htmltext.tags.ClickableImageTag;
 
@@ -58,7 +59,7 @@ public final class RenderingSmokeTest extends Instrumentation {
             verifyImageBaseline(getTargetContext());
             verifyDemoControls();
             report.putString("stream", "\nOK: " + Examples.ALL.size()
-                    + " demo examples, image clicks, baseline and Demo controls on API " + Build.VERSION.SDK_INT + "\n");
+                    + " demo examples, image clicks, baseline, vertical centering and Demo controls on API " + Build.VERSION.SDK_INT + "\n");
             sendStatus(0, test);
             finish(Activity.RESULT_OK, report);
         } catch (RuntimeException | AssertionError failure) {
@@ -138,6 +139,33 @@ public final class RenderingSmokeTest extends Instrumentation {
         SpannableString direct = new SpannableString("Ag icon py");
         direct.setSpan(directImage, 3, 7, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         verifyImagePixels(direct, directImage);
+
+        Spanned centered = Html.fromHtml("<html>Ag <img src='large' align='center' alt='big'>"
+                + " and <img src='small' align='center' alt='tiny'> py</html>", null, handler);
+        CenteredImageSpan big = spanOn(centered, "big", CenteredImageSpan.class);
+        CenteredImageSpan tiny = spanOn(centered, "tiny", CenteredImageSpan.class);
+        tiny.getDrawable().setBounds(3, 5, 16, 18);
+        TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        paint.setTextSize(22);
+        StaticLayout layout = new StaticLayout(centered, paint, 320, Layout.Alignment.ALIGN_NORMAL, 1, 0, false);
+        Bitmap bitmap = Bitmap.createBitmap(320, layout.getHeight(), Bitmap.Config.ARGB_8888);
+        layout.draw(new Canvas(bitmap));
+        Paint.FontMetricsInt font = paint.getFontMetricsInt();
+        int centerTwice = 2 * layout.getLineBaseline(0) + font.ascent + font.descent;
+        for (CenteredImageSpan span : new CenteredImageSpan[]{big, tiny}) {
+            int x = (int) layout.getPrimaryHorizontal(centered.getSpanStart(span)) + 5;
+            int first = bitmap.getHeight();
+            int last = -1;
+            for (int y = 0; y < bitmap.getHeight(); y++) {
+                if (bitmap.getPixel(x, y) == Color.MAGENTA) {
+                    first = Math.min(first, y);
+                    last = y;
+                }
+            }
+            check(last - first + 1 == span.getDrawable().getBounds().height(), "Centered image clipped");
+            check(Math.abs(first + last + 1 - centerTwice) <= 1, "Image center differs from font center");
+        }
+        bitmap.recycle();
     }
 
     @SuppressWarnings("deprecation")

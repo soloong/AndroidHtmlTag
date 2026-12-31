@@ -81,7 +81,7 @@ AndroidHtmlTag 让你为 HTML 标签注册处理器，把标签属性转换成 A
 | 取件码、折扣价格、中文取件通知、用量比例 | 数字或句子变化时，样式仍跟随标签包住的范围 |
 | 文字颜色、背景高亮、文字装饰 | 长短十六进制颜色、命名颜色、下划线和删除线 |
 | 订单状态、多种状态、默认状态 | Demo 自定义标签 `<status state="…">` 读取属性并生成原生 Span |
-| 单图点击、双图点击、缺失图片 | 图片跟随文字基线，各自触发对应回调；缺图时显示替代文字 |
+| 单图点击、双图点击、缺失图片 | 源码示例中图标与文字垂直居中，点击各自触发回调，缺图时显示替代文字 |
 | 原生 HTML 混排、用户文本转义 | 粗体、斜体和换行可以和自定义样式一起显示；转义后的文本原样显示 |
 
 可直接在 Android 设备上安装 [Demo APK](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-demo-v0.2.0.apk) 体验示例。从源码构建时，用 Android Studio 打开**仓库根目录**，配置 JDK 17 和 Android SDK Platform 35，选择 `demo` 在 API 17 以上的设备或模拟器运行。也可以用命令行构建：
@@ -209,12 +209,14 @@ handler.registerTag("img", new ClickableImageTag(
         source -> "parcel".equals(source) ? parcelDrawable : null,
         (view, source, action) -> openParcelDetails(action)));
 textView.setText(Html.fromHtml(
-        "<html>Delivery <img src='parcel' alt='Parcel' action='open-parcel'></html>",
+        "<html>Delivery <img src='parcel' alt='Parcel' align='center' action='open-parcel'></html>",
         null, handler));
 textView.setMovementMethod(LinkMovementMethod.getInstance());
 ```
 
 图片能解析且有 `action` 时才添加点击回调。找不到图片时显示 `alt`，没有 `alt` 时省略图片。应用负责加载图片和处理点击，库本身不负责下载或打开链接。
+
+在源码版中，给 `ClickableImageTag` 处理的 `img` 加上 `align="center"`，图标就会以字体上升线和下降线的中点为中心。不同高度的图标也能对齐。省略该属性时沿用基线对齐。v0.2.0 下载版仅支持基线对齐。
 
 <img src="docs/images/demo-inline-images.png" width="295" alt="Demo 点击内联图片后的回调结果">
 
