@@ -2,6 +2,60 @@
 
 [English](README.md) · **简体中文**
 
+同一份业务模板可以同时用在 TextView 和 Jetpack Compose 中。订单状态的颜色、取件码样式和点击动作只需定义一次，页面逐步迁移时可以继续使用同一份解析结果。
+
+## 共享模板 · 源码版
+
+用 Android Studio 打开仓库根目录，配置 JDK 17 和 Android SDK Platform 35。在 API 21 及以上设备运行[对照示例](comparison/src/main/java/io/github/soloong/htmltag/demo/ComparisonActivity.kt)，也可以用 `./gradlew :comparison:assembleDebug` 构建 APK。运行 `./gradlew :core:test` 可验证解析层。
+
+在 Android 12（API 31）模拟器上，两张卡片显示了相同的包裹图标、订单状态和高亮取件码。依次点击 **Get directions** 和 **View order**，两端都返回了 `directions` 和 `details`。原有 15 个 TextView 示例均通过回归测试。
+
+<img src="docs/images/shared-template-api31.png" width="320" alt="Android 12（API 31）模拟器中两端各点击两个链接后的效果">
+
+### 接入源码模块
+
+假设应用工程与 `AndroidHtmlTag` 仓库位于同一父目录，在应用工程的 `settings.gradle` 中加入以下配置。保留 `:core` 和需要的渲染模块即可。Compose 模块需要 Kotlin Android 和 Compose 编译器插件，本仓库均使用 2.1.21。
+
+```groovy
+include ':core', ':htmltag', ':htmltag-compose'
+['core', 'htmltag', 'htmltag-compose'].each { module ->
+    project(":$module").projectDir = file("../AndroidHtmlTag/$module")
+}
+```
+
+```groovy
+// app/build.gradle
+dependencies {
+    implementation project(':htmltag')
+    implementation project(':htmltag-compose')
+}
+```
+
+TextView 使用 `:htmltag`（API 17 起），Compose 使用 `:htmltag-compose`（API 21 起）。两个模块都引入纯 Java 的 `:core`。按需导入 `io.github.soloong.htmltag.TagTemplate`、`io.github.soloong.htmltag.TextViewRenderer` 和 `io.github.soloong.htmltag.compose.HtmlTagText`。
+
+```kotlin
+val template = TagTemplate().register("status") { style, attrs ->
+    style.bold = true
+    if (attrs["state"] == "ready") style.color = 0xFF00735E.toInt()
+}
+val doc = template.parse(
+    "<status state='ready'>Ready</status> · <action id='details'>View order</action>"
+)
+
+textView.movementMethod = LinkMovementMethod.getInstance()
+textView.text = TextViewRenderer.render(doc) { id -> handleAction(id) }
+
+composeView.setContent {
+    HtmlTagText(doc) { id -> handleAction(id) }
+}
+```
+
+模板采用区分大小写的 XML 片段。属性值需加引号，`&` 写成 `&amp;`，空标签需闭合。内置标签包括 `b/strong`、`i/em`、`u`、`br/`、`action` 和 `img`。按 `src` 提供设置好边界的 Drawable 或 Compose 行内内容，缺图时显示传入的 `alt`。未知标签保留内部内容，格式错误抛出 `IllegalArgumentException`。应用应只处理允许的动作 ID。
+
+## 现有 TextView 接口 · v0.2.0
+
+下方下载对应旧版 TextView 接口。原有 `HtmlTagHandler` 和自定义 Span 仍可使用。需要两端共用的规则请在 `TagTemplate` 中定义。
+
 AndroidHtmlTag 让你为 HTML 标签注册处理器，把标签属性转换成 Android 原生 Span。解析得到的 `Spanned` 可以直接交给 `TextView` 显示。
 
 比如取件通知里只需要突出取件码。即使文案或取件码长度变了，标签仍然标明了要高亮的范围，客户端无需计算字符下标。
@@ -49,9 +103,9 @@ dependencies {
 }
 ```
 
-此版本已包含 `ClickableImageTag` 和 `BaselineImageSpan`。使用本地构建的 AAR 时，将依赖中的文件名改成 `htmltag-release.aar`。
+v0.2.0 的 AAR 包含 `ClickableImageTag` 和 `BaselineImageSpan`。使用共享模板时建议按上文接入源码模块。当前源码单独构建的 AAR 不包含 `core/build/libs/core.jar` 和其他依赖。
 
-从源码接入时，在应用工程的 `settings.gradle` 中将模块目录指向此仓库的 `htmltag/`，然后添加 `implementation project(':htmltag')`。库最低支持 **API 17**，Android namespace 为 `com.apptest.cmcn.htmltext`，Java API 包名仍为 `com.apptest.htmltext`。
+原有 Java API 包名仍为 `com.apptest.htmltext`，Android namespace 为 `com.apptest.cmcn.htmltext`。只用 TextView 的项目可以省略 Compose 模块。
 
 ## 在 TextView 中显示取件码
 

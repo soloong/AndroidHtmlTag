@@ -1,0 +1,26 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'io.github.soloong.htmltag.demo'
+    compileSdk 35
+    defaultConfig {
+        minSdk 21
+        targetSdk 35
+    }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8) } }
+
+dependencies {
+    implementation project(':htmltag')
+    implementation project(':htmltag-compose')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+}

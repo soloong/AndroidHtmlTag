@@ -2,6 +2,60 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+Share one tagged message between TextView and Jetpack Compose. Define how your app displays a status or handles an action once, then reuse the parsed document during a gradual UI migration.
+
+## Shared templates · source checkout
+
+Open the repository in Android Studio with JDK 17 and Android SDK Platform 35. Run the [comparison app](comparison/src/main/java/io/github/soloong/htmltag/demo/ComparisonActivity.kt) on API 21+ or build its APK with `./gradlew :comparison:assembleDebug`. Run the parser tests with `./gradlew :core:test`.
+
+On an Android 12 emulator (API 31), both cards displayed the same parcel icon, order status and highlighted pickup code. Tapping **Get directions** and then **View order** returned `directions` and `details` in both cards. All 15 original TextView examples passed their regression checks.
+
+<img src="docs/images/shared-template-api31.png" width="320" alt="TextView and Compose after tapping both links on Android 12 (API 31)">
+
+### Add the source modules
+
+For an app next to an `AndroidHtmlTag` checkout, add the following to the app project's `settings.gradle`. Keep `:core` and the renderers you use. The Compose renderer requires the Kotlin Android and Compose compiler plugins (both 2.1.21 in this checkout).
+
+```groovy
+include ':core', ':htmltag', ':htmltag-compose'
+['core', 'htmltag', 'htmltag-compose'].each { module ->
+    project(":$module").projectDir = file("../AndroidHtmlTag/$module")
+}
+```
+
+```groovy
+// app/build.gradle
+dependencies {
+    implementation project(':htmltag')
+    implementation project(':htmltag-compose')
+}
+```
+
+Use `:htmltag` for TextView (API 17+) or `:htmltag-compose` for Compose (API 21+). Both expose the Java `:core` module. Import `io.github.soloong.htmltag.TagTemplate`, `io.github.soloong.htmltag.TextViewRenderer` and `io.github.soloong.htmltag.compose.HtmlTagText` as needed.
+
+```kotlin
+val template = TagTemplate().register("status") { style, attrs ->
+    style.bold = true
+    if (attrs["state"] == "ready") style.color = 0xFF00735E.toInt()
+}
+val doc = template.parse(
+    "<status state='ready'>Ready</status> · <action id='details'>View order</action>"
+)
+
+textView.movementMethod = LinkMovementMethod.getInstance()
+textView.text = TextViewRenderer.render(doc) { id -> handleAction(id) }
+
+composeView.setContent {
+    HtmlTagText(doc) { id -> handleAction(id) }
+}
+```
+
+Use well-formed, case-sensitive XML fragments. Quote attributes, escape `&` as `&amp;` and close empty tags. Built-ins include `b/strong`, `i/em`, `u`, `br/`, `action` and `img`. Supply bounded drawables or Compose inline content keyed by `src` for images. Missing images display the supplied `alt`. Unknown tags keep their contents. Invalid markup throws `IllegalArgumentException`. Allowlist action IDs in the app.
+
+## Existing TextView API · v0.2.0
+
+The downloads below contain the original TextView API. Existing `HtmlTagHandler` and custom span implementations still work. Port custom rules to `TagTemplate` to share them with Compose.
+
 AndroidHtmlTag lets you register HTML tags and turn their attributes into native Android spans. Pass the resulting `Spanned` directly to a `TextView`.
 
 **Android 4.2 / API 17+** · [Download AAR](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-v0.2.0.aar) · [Download Demo APK](https://github.com/soloong/AndroidHtmlTag/releases/download/v0.2.0/androidhtmltag-demo-v0.2.0.apk) · [All releases](https://github.com/soloong/AndroidHtmlTag/releases)
@@ -49,9 +103,9 @@ dependencies {
 }
 ```
 
-This release includes `ClickableImageTag` and `BaselineImageSpan`. For a locally built AAR, use `htmltag-release.aar` as the filename in your dependency.
+The v0.2.0 AAR includes `ClickableImageTag` and `BaselineImageSpan`. For shared templates, use the source modules above. A standalone AAR built from this checkout does not bundle `core/build/libs/core.jar` or other dependencies.
 
-To use the source instead, point a project in your app's `settings.gradle` at the checkout's `htmltag/` directory, then depend on `project(':htmltag')`. The library supports **API 17+**. Its Android namespace is `com.apptest.cmcn.htmltext`, and the Java API is under `com.apptest.htmltext`.
+The original Java API remains under `com.apptest.htmltext` with the Android namespace `com.apptest.cmcn.htmltext`. TextView-only apps can omit the Compose module.
 
 ## Render a message
 
