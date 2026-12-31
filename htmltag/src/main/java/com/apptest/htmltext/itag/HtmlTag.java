@@ -56,12 +56,12 @@ public abstract class HtmlTag {
 
     public static int getHtmlColor(String colorString) {
 
-        if (sColorNameMap.containsKey(colorString.toLowerCase())) {
+        if (sColorNameMap.containsKey(colorString.toLowerCase(java.util.Locale.ROOT))) {
             Integer colorInt = sColorNameMap.get(colorString);
             if (colorInt != null) return colorInt;
         }
 
-        return parseHtmlColor(colorString.toLowerCase());
+        return parseHtmlColor(colorString.toLowerCase(java.util.Locale.ROOT));
     }
 
     public static int parseHtmlColor(String colorString) {

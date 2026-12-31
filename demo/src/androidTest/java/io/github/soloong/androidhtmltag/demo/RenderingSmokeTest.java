@@ -80,6 +80,14 @@ public final class RenderingSmokeTest extends Instrumentation {
                     example.title + " leaked markup into the TextView");
         }
 
+        Spanned styled = DemoRenderer.render(context,
+                "<html><section style='font-weight:bold'>Bold</section> <section style='font-size:32px'>Size</section></html>");
+        TextPaint styledPaint = new TextPaint();
+        spanOn(styled, "Bold", TextFontSpan.class).updateDrawState(styledPaint);
+        check(styledPaint.isFakeBoldText(), "Standalone font weight failed");
+        spanOn(styled, "Size", TextFontSpan.class).updateMeasureState(styledPaint);
+        check(styledPaint.getTextSize() == 32f, "Standalone size failed");
+
         Spanned pickup = DemoRenderer.render(context, Examples.ALL.get(0).html);
         check(pickup.toString().equals("Your pickup code is 4829."), "Pickup text mismatch");
         ForegroundColorSpan codeColor = spanOn(pickup, "4829", ForegroundColorSpan.class);

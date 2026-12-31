@@ -2,7 +2,33 @@
 
 [English](README.md) · **简体中文**
 
-同一份业务模板可以同时用在 TextView 和 Jetpack Compose 中。订单状态的颜色、取件码样式和点击动作只需定义一次，页面逐步迁移时可以继续使用同一份解析结果。
+## 一份业务文案，两套原生界面
+
+比如订单详情还在用 TextView，订单列表已经迁移到 Compose。两边可以共用一份翻译文案和一套标签规则。解析层只保存文本、范围和属性。TextView 根据这些数据生成 Span，Compose 使用原生文本和行内组件渲染。
+
+[接入指南](docs/guide.zh-CN.md) · [API 31 实测](docs/benchmarks.zh-CN.md) · [发布检查](docs/release.md)
+
+### 在本地体验 1.0.0
+
+以下 1.0.0 坐标来自**本地暂存仓库**。页面下方的 v0.2.0 下载只包含旧接口。先运行 `./gradlew stageCentral`，再运行 `./gradlew -PuseStaging :comparison:assembleDebug` 验证打包后的依赖。外部应用需在 Google 和 Maven Central 之外添加暂存目录。
+
+```kotlin
+// settings.gradle.kts → dependencyResolutionManagement.repositories
+maven { url = uri("../AndroidHtmlTag/build/central-staging") }
+
+// app/build.gradle.kts → dependencies
+implementation("io.github.soloong:htmltag-ktx:1.0.0")     // TextView + Kotlin
+implementation("io.github.soloong:htmltag-compose:1.0.0") // Compose
+```
+
+```kotlin
+val html = "<badge>Ready</badge>  <s>$29</s>  <span size='20sp' color='#00735E'>$19</span>"
+
+textView.setHtmlTag(html)
+composeView.setContent { HtmlTagText(html) }
+```
+
+使用 Kotlin 扩展需导入 `io.github.soloong.htmltag.setHtmlTag` 和 `io.github.soloong.htmltag.compose.HtmlTagText`。纯 Java 项目只需 `io.github.soloong:htmltag:1.0.0`，无需引入 Kotlin 或 Compose。
 
 ## 共享模板 · 源码版
 
@@ -17,7 +43,7 @@
 假设应用工程与 `AndroidHtmlTag` 仓库位于同一父目录，在应用工程的 `settings.gradle` 中加入以下配置。保留 `:core` 和需要的渲染模块即可。Compose 模块需要 Kotlin Android 和 Compose 编译器插件，本仓库均使用 2.1.21。
 
 ```groovy
-include ':core', ':htmltag', ':htmltag-compose'
+include ':core', ':htmltag', ':htmltag-ktx', ':htmltag-compose'
 ['core', 'htmltag', 'htmltag-compose'].each { module ->
     project(":$module").projectDir = file("../AndroidHtmlTag/$module")
 }
@@ -26,7 +52,7 @@ include ':core', ':htmltag', ':htmltag-compose'
 ```groovy
 // app/build.gradle
 dependencies {
-    implementation project(':htmltag')
+    implementation project(':htmltag-ktx')
     implementation project(':htmltag-compose')
 }
 ```
@@ -50,7 +76,7 @@ composeView.setContent {
 }
 ```
 
-模板采用区分大小写的 XML 片段。属性值需加引号，`&` 写成 `&amp;`，空标签需闭合。内置标签包括 `b/strong`、`i/em`、`u`、`br/`、`action` 和 `img`。按 `src` 提供设置好边界的 Drawable 或 Compose 行内内容，缺图时显示传入的 `alt`。未知标签保留内部内容，格式错误抛出 `IllegalArgumentException`。应用应只处理允许的动作 ID。
+模板采用区分大小写的 XML 片段。属性值需加引号，`&` 写成 `&amp;`，空标签需闭合。内置标签包括 `b/strong`、`i/em`、`u`、`s/del`、`span`、`badge`、`br/`、`action` 和 `img`。按 `src` 提供设置好边界的 Drawable 或 Compose 行内内容，缺图时显示传入的 `alt`。未知标签保留内部内容，格式错误抛出 `IllegalArgumentException`。应用应只处理允许的动作 ID。
 
 ## 现有 TextView 接口 · v0.2.0
 
@@ -145,7 +171,7 @@ class PickupMessage {
 | `background-color` | `#CFFAFE` | 文字背景色 |
 | `text-decoration` | `underline`, `line-through`, `none` | 下划线、删除线或清除两者 |
 
-建议使用平铺标签和有效的不透明颜色值。当前实现中 `font-size` 不生效，单独设置 `font-weight` 可能抛出异常。请避免依赖嵌套样式或未注册标签的自动处理。
+v0.2.0 请使用平铺标签和有效不透明颜色。1.0.0 的旧版处理器已修复 `font-size` 和单独使用 `font-weight` 的问题。嵌套样式建议使用共享模板。
 
 ## 自定义标签
 

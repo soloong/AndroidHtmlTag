@@ -21,7 +21,7 @@ public class SpanTag extends HtmlTag {
     }
 
     private int getHtmlSize(String fontSize) {
-        fontSize = fontSize.toLowerCase();
+        fontSize = fontSize.toLowerCase(java.util.Locale.ROOT);
         if (fontSize.endsWith("px")) {
             return (int) Double.parseDouble(fontSize.substring(0, fontSize.indexOf("px")));
         } else if (fontSize.endsWith("sp")) {
@@ -46,10 +46,10 @@ public class SpanTag extends HtmlTag {
 
     private static String getHtmlCssValue(String style, String cssName) {
         if (TextUtils.isEmpty(style)) return null;
-        final String[] keyValueSet = style.toLowerCase().split(";");
+        final String[] keyValueSet = style.toLowerCase(java.util.Locale.ROOT).split(";");
         if (keyValueSet == null) return null;
         for (int i = 0; i < keyValueSet.length; i++) {
-            final String match = keyValueSet[i].replaceAll(" ", "").toLowerCase();
+            final String match = keyValueSet[i].replaceAll(" ", "").toLowerCase(java.util.Locale.ROOT);
             if (match.indexOf(cssName) == 0) {
                 final String[] parts = match.split(":");
                 if (parts == null || parts.length != 2) continue;
@@ -147,9 +147,12 @@ public class SpanTag extends HtmlTag {
         String fontWidget = getTextFontPattern(style);
 
         int textSize = -1;
-        if (TextUtils.isEmpty(fontSize)) {
-            if (!TextUtils.isEmpty(fontSize)) {
-                textSize = getHtmlSize(fontSize);
+        if (!TextUtils.isEmpty(fontSize)) {
+            try {
+                int pixels = getHtmlSize(fontSize);
+                if (pixels > 0 && pixels <= 4096) textSize = pixels;
+            } catch (NumberFormatException ignored) {
+                // Keep the surrounding text size for a malformed declaration.
             }
         }
         int textDecorationVal = -1;
@@ -166,9 +169,9 @@ public class SpanTag extends HtmlTag {
         }
         int fontWeidgtVal = -1;
         if (!TextUtils.isEmpty(fontWidget)) {
-            if (textDecoration.equals("normal")) {
+            if (fontWidget.equals("normal")) {
                 fontWeidgtVal = TextFontSpan.FontWidget_NORMAL;
-            } else if (textDecoration.equals("bold")) {
+            } else if (fontWidget.equals("bold")) {
                 fontWeidgtVal = TextFontSpan.FontWidget_BOLD;
             }
         }

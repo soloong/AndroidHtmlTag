@@ -3,7 +3,12 @@ package io.github.soloong.htmltag.demo
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.method.LinkMovementMethod
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import com.apptest.htmltext.span.CenteredImageSpan
+import kotlinx.coroutines.delay
+import io.github.soloong.htmltag.setHtmlTag
+import io.github.soloong.htmltag.compose.InlineOptions
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -21,13 +26,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.soloong.htmltag.TagTemplate
-import io.github.soloong.htmltag.TextViewRenderer
 import io.github.soloong.htmltag.compose.HtmlTagText
 import kotlin.math.roundToInt
 
-private const val TEMPLATE = "<img src='box' alt='Parcel'/>  Order <b>#8042</b>  ·  " +
+private const val TEMPLATE = "<img src='box' align='center' alt='Parcel'/>  Order <b>#8042</b>  ·  " +
     "<status state='ready'><b>Ready</b></status><br/>" +
-    "Pickup code  <code> 482 916 </code><br/>" +
+    "Pickup code  <badge background='#FFECB4' padding='6'><b>482 916</b></badge><br/>" +
+    "<star rank='gold' alt='Gold'/>  <s>$29</s>   <span color='#00735E' size='20sp'><b>$19</b></span><br/>" +
     "<action id='directions'>Get directions</action>     <action id='details'>View order</action>"
 
 class ComparisonActivity : ComponentActivity() {
@@ -42,10 +47,7 @@ class ComparisonActivity : ComponentActivity() {
             .register("status") { style, attrs ->
                 style.color = if (attrs["state"] == "ready") teal else muted
             }
-            .register("code") { style, _ ->
-                style.bold = true
-                style.background = 0xFFFFE7A8.toInt()
-            }
+            .registerInline("star")
             .register("action") { style, attrs ->
                 style.action = attrs["id"]
                 style.underline = true
@@ -53,6 +55,15 @@ class ComparisonActivity : ComponentActivity() {
             }
             .parse(TEMPLATE)
 
+        val loader: suspend (String) -> Bitmap? = { src ->
+            delay(900) // Simulate a slow cache without network access.
+            if (src != "box") null else Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).also {
+                getDrawable(R.drawable.box)!!.apply {
+                    setBounds(0, 0, 96, 96)
+                    draw(Canvas(it))
+                }
+            }
+        }
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20.dp, 28.dp, 20.dp, 20.dp)
@@ -65,25 +76,28 @@ class ComparisonActivity : ComponentActivity() {
                 textSize = 18f
                 setTextColor(ink)
                 includeFontPadding = false
-                movementMethod = LinkMovementMethod.getInstance()
-                text = TextViewRenderer.render(document, { onAction(it) }) { src ->
-                    val size = textSize.roundToInt()
-                    if (src == "box") getDrawable(R.drawable.box)?.apply {
-                        setBounds(0, 0, size, size)
+                setHtmlTag(document, components = { run ->
+                    if (run.component == "star" && run.attributes["rank"] == "gold") {
+                        val size = textSize.roundToInt()
+                        CenteredImageSpan(getDrawable(R.drawable.star)!!.apply {
+                            setBounds(0, 0, size, size)
+                        }, run.component)
                     } else null
-                }
+                }, imageLoader = loader, onAction = onAction)
             }
         }, spaced(22))
         column.addView(card("Jetpack Compose") { onAction ->
             ComposeView(this).apply {
                 setContent {
-                    val box = InlineTextContent(
-                        Placeholder(18.sp, 18.sp, PlaceholderVerticalAlign.AboveBaseline)
-                    ) { alt -> Image(painterResource(R.drawable.box), alt) }
+                    val options = InlineOptions(mapOf("star" to { run ->
+                        InlineTextContent(Placeholder(18.sp, 18.sp, PlaceholderVerticalAlign.TextCenter)) {
+                            Image(painterResource(R.drawable.star), run.attributes["rank"])
+                        }
+                    }), imageLoader = loader)
                     HtmlTagText(
                         document,
                         style = TextStyle(color = Color(ink), fontSize = 18.sp),
-                        inlineContent = mapOf("box" to box),
+                        options = options,
                         onAction = onAction
                     )
                 }

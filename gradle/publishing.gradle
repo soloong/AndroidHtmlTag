@@ -1,0 +1,77 @@
+// Keep coordinates independent of the repository's module names.
+def libraries = [core: 'htmltag-core', htmltag: 'htmltag',
+                 'htmltag-ktx': 'htmltag-ktx', 'htmltag-compose': 'htmltag-compose']
+def sourceUrl = 'https://github.com/soloong/AndroidHtmlTag'
+def staging = rootProject.layout.buildDirectory.dir('central-staging')
+def stage = tasks.register('stageCentral') {
+    group = 'publishing'
+    description = 'Build the local Maven repository, including sources and API reference.'
+}
+libraries.each { moduleName, artifactName ->
+    def lib = project(":$moduleName")
+    lib.group = 'io.github.soloong'
+    lib.version = '1.0.0'
+    lib.pluginManager.apply('maven-publish')
+    def kotlin = moduleName == 'htmltag-ktx' || moduleName == 'htmltag-compose'
+    if (kotlin) lib.pluginManager.apply('org.jetbrains.dokka')
+    lib.plugins.withId('com.android.library') {
+        lib.android.publishing.singleVariant('release') { withSourcesJar() }
+    }
+    lib.plugins.withId('java-library') { lib.java.withSourcesJar() }
+    if (kotlin) lib.tasks.named('dokkaHtml').configure {
+        offlineMode.set(true)
+        dokkaSourceSets.configureEach {
+            noAndroidSdkLink.set(true)
+            noJdkLink.set(true)
+            noStdlibLink.set(true)
+        }
+    }
+    if (!kotlin) lib.tasks.register('javaReference', Javadoc) {
+        source = lib.fileTree('src/main/java') { include '**/*.java' }
+        destinationDir = lib.layout.buildDirectory.dir('docs/api').get().asFile
+        options.encoding = 'UTF-8'
+        options.addStringOption('Xdoclint:none', '-quiet')
+        if (moduleName == 'htmltag') {
+            classpath = lib.files(lib.android.bootClasspath, project(':core').tasks.named('jar'))
+        }
+    }
+    def reference = lib.tasks.register('apiReferenceJar', Jar) {
+        archiveClassifier.set('javadoc')
+        from(lib.tasks.named(kotlin ? 'dokkaHtml' : 'javaReference'))
+    }
+    lib.publishing.repositories.maven {
+        name = 'staging'
+        url = staging.get().asFile.toURI()
+    }
+    lib.components.matching { it.name == (moduleName == 'core' ? 'java' : 'release') }.all { target ->
+        lib.publishing.publications.create('library', MavenPublication) { publication ->
+            publication.from(target)
+            publication.artifactId = artifactName
+            publication.artifact(reference)
+            publication.pom {
+                name = "AndroidHtmlTag $artifactName"
+                description = 'Shared rich text templates and inline components for Android TextView and Jetpack Compose.'
+                url = sourceUrl
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'soloong'
+                        name = 'Winter Tian'
+                        url = 'https://github.com/soloong'
+                    }
+                }
+                scm {
+                    connection = "scm:git:${sourceUrl}.git"
+                    developerConnection = 'scm:git:ssh://git@github.com/soloong/AndroidHtmlTag.git'
+                    url = sourceUrl
+                }
+            }
+        }
+    }
+    stage.configure { dependsOn(":${moduleName}:publishAllPublicationsToStagingRepository") }
+}

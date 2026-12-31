@@ -1,0 +1,14 @@
+PASS styles, async load, failed load and recycled TextView
+simple-android medianNsPerOp=21141 bytesPerOp=28432 gc=2
+simple-compose medianNsPerOp=32575 bytesPerOp=29881 gc=5
+simple-view medianNsPerOp=38347 bytesPerOp=10534 gc=8
+simple-annotated medianNsPerOp=20458 bytesPerOp=11442 gc=11
+rich-parse medianNsPerOp=27405 bytesPerOp=10974 gc=12
+rich-cache medianNsPerOp=129 bytesPerOp=0 gc=0
+rich-view medianNsPerOp=1307 bytesPerOp=317 gc=0
+rich-annotated medianNsPerOp=4595 bytesPerOp=1540 gc=2
+compose=false cache=false row=159 p50us=16666 p95us=16666 over25ms=0
+compose=false cache=true row=159 p50us=16666 p95us=16666 over25ms=0
+compose=true cache=false row=159 p50us=16666 p95us=16666 over25ms=0
+compose=true cache=true row=159 p50us=16666 p95us=16666 over25ms=0
+PASS on API 31

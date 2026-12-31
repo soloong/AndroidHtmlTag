@@ -2,7 +2,33 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Share one tagged message between TextView and Jetpack Compose. Define how your app displays a status or handles an action once, then reuse the parsed document during a gradual UI migration.
+## One message, two renderers
+
+A checkout screen may still use TextView while the order history has moved to Compose. Keep one translated message and one set of tag rules for both. The parser stores the text, ranges and attributes. TextView creates Android spans, and Compose uses native text and inline composables.
+
+[Integration guide](docs/guide.md) · [API 31 measurements](docs/benchmarks.md) · [Release checks](docs/release.md)
+
+### Try 1.0.0 locally
+
+The 1.0.0 coordinates below refer to the **local staging repository**. The v0.2.0 downloads further down contain only the legacy API. Build the repository with `./gradlew stageCentral`, then use `./gradlew -PuseStaging :comparison:assembleDebug` to test the packaged libraries. For an external app, add the staging directory to its repositories alongside Google and Maven Central.
+
+```kotlin
+// settings.gradle.kts → dependencyResolutionManagement.repositories
+maven { url = uri("../AndroidHtmlTag/build/central-staging") }
+
+// app/build.gradle.kts → dependencies
+implementation("io.github.soloong:htmltag-ktx:1.0.0")     // TextView + Kotlin
+implementation("io.github.soloong:htmltag-compose:1.0.0") // Compose
+```
+
+```kotlin
+val html = "<badge>Ready</badge>  <s>$29</s>  <span size='20sp' color='#00735E'>$19</span>"
+
+textView.setHtmlTag(html)
+composeView.setContent { HtmlTagText(html) }
+```
+
+Import `io.github.soloong.htmltag.setHtmlTag` and `io.github.soloong.htmltag.compose.HtmlTagText` for these shortcuts. Java apps can use `io.github.soloong:htmltag:1.0.0` without Kotlin or Compose.
 
 ## Shared templates · source checkout
 
@@ -17,7 +43,7 @@ On an Android 12 emulator (API 31), both cards displayed the same parcel icon, o
 For an app next to an `AndroidHtmlTag` checkout, add the following to the app project's `settings.gradle`. Keep `:core` and the renderers you use. The Compose renderer requires the Kotlin Android and Compose compiler plugins (both 2.1.21 in this checkout).
 
 ```groovy
-include ':core', ':htmltag', ':htmltag-compose'
+include ':core', ':htmltag', ':htmltag-ktx', ':htmltag-compose'
 ['core', 'htmltag', 'htmltag-compose'].each { module ->
     project(":$module").projectDir = file("../AndroidHtmlTag/$module")
 }
@@ -26,7 +52,7 @@ include ':core', ':htmltag', ':htmltag-compose'
 ```groovy
 // app/build.gradle
 dependencies {
-    implementation project(':htmltag')
+    implementation project(':htmltag-ktx')
     implementation project(':htmltag-compose')
 }
 ```
@@ -50,7 +76,7 @@ composeView.setContent {
 }
 ```
 
-Use well-formed, case-sensitive XML fragments. Quote attributes, escape `&` as `&amp;` and close empty tags. Built-ins include `b/strong`, `i/em`, `u`, `br/`, `action` and `img`. Supply bounded drawables or Compose inline content keyed by `src` for images. Missing images display the supplied `alt`. Unknown tags keep their contents. Invalid markup throws `IllegalArgumentException`. Allowlist action IDs in the app.
+Use well-formed, case-sensitive XML fragments. Quote attributes, escape `&` as `&amp;` and close empty tags. Built-ins include `b/strong`, `i/em`, `u`, `s/del`, `span`, `badge`, `br/`, `action` and `img`. Supply bounded drawables or Compose inline content keyed by `src` for images. Missing images display the supplied `alt`. Unknown tags keep their contents. Invalid markup throws `IllegalArgumentException`. Allowlist action IDs in the app.
 
 ## Existing TextView API · v0.2.0
 
@@ -145,7 +171,7 @@ Call `PickupMessage.show(textView, "4829")`. The three-argument overload works o
 | `background-color` | `#CFFAFE` | Background behind the text |
 | `text-decoration` | `underline`, `line-through`, `none` | Underline, strike through or clear both |
 
-Use flat markup and valid, opaque colors. The current implementation ignores `font-size`, and `font-weight` alone can throw an exception. Avoid relying on nested styles or automatic handling of unregistered tags.
+Use flat markup and valid opaque colors with v0.2.0. The 1.0.0 legacy handler fixes `font-size` and standalone `font-weight`. Use shared templates for nested styles.
 
 ## Define a custom tag
 

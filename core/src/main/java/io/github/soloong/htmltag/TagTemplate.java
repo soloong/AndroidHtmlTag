@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -31,6 +34,11 @@ public final class TagTemplate {
         public boolean italic;
         public boolean underline;
         public String action;
+        public boolean strike;
+        public float sizeSp;
+        public float scale = 1f;
+        public float radiusDp;
+        public float paddingDp;
 
         private Style() {}
 
@@ -41,6 +49,11 @@ public final class TagTemplate {
             italic = parent.italic;
             underline = parent.underline;
             action = parent.action;
+            strike = parent.strike;
+            sizeSp = parent.sizeSp;
+            scale = parent.scale;
+            radiusDp = parent.radiusDp;
+            paddingDp = parent.paddingDp;
         }
     }
 
@@ -50,8 +63,13 @@ public final class TagTemplate {
         public final boolean bold, italic, underline;
         public final String action;
         public final String image;
+        public final boolean strike, centered;
+        public final float sizeSp, scale, radiusDp, paddingDp;
+        public final String component;
+        public final Map<String, String> attributes;
 
-        private Run(int start, int end, Style style, String image) {
+        private Run(int start, int end, Style style, String image,
+                    String component, Map<String, String> attributes) {
             this.start = start;
             this.end = end;
             color = style.color;
@@ -61,6 +79,14 @@ public final class TagTemplate {
             underline = style.underline;
             action = style.action;
             this.image = image;
+            this.component = component;
+            this.attributes = attributes;
+            centered = "center".equalsIgnoreCase(attributes.get("align"));
+            strike = style.strike;
+            sizeSp = style.sizeSp;
+            scale = style.scale;
+            radiusDp = style.radiusDp;
+            paddingDp = style.paddingDp;
         }
     }
 
@@ -74,6 +100,23 @@ public final class TagTemplate {
         }
     }
 
+    public enum Mode { STRICT, LENIENT }
+
+    private static final int MAX_LENGTH = 65536;
+    private static final int MAX_DEPTH = 64;
+    private final Set<String> components = new HashSet<>();
+    private static final class Cached {
+        final Mode mode;
+        final Document document;
+
+        Cached(Mode mode, Document document) {
+            this.mode = mode;
+            this.document = document;
+        }
+    }
+
+    private final LinkedHashMap<String, Cached> cache = new LinkedHashMap<>(16, 0.75f, true);
+    private int capacity;
     private final Map<String, Rule> rules = new HashMap<>();
 
     public TagTemplate() {
@@ -82,26 +125,120 @@ public final class TagTemplate {
         register("i", (style, attrs) -> style.italic = true);
         register("em", rules.get("i"));
         register("u", (style, attrs) -> style.underline = true);
+        register("s", (style, attrs) -> style.strike = true);
+        register("del", rules.get("s"));
+        register("span", TagTemplate::applyStyle);
+        register("badge", (style, attrs) -> {
+            style.background = 0xFFE0E7FF;
+            style.radiusDp = 6;
+            style.paddingDp = 5;
+            applyStyle(style, attrs);
+        });
         register("action", (style, attrs) -> {
             style.action = attrs.get("id");
             style.underline = style.action != null;
         });
     }
 
-    public TagTemplate register(String name, Rule rule) {
+    private static void applyStyle(Style style, Map<String, String> attrs) {
+        style.color = color(attrs.get("color"), style.color);
+        style.background = color(attrs.get("background"), style.background);
+        style.radiusDp = number(attrs.get("radius"), style.radiusDp, 0, 128);
+        style.paddingDp = number(attrs.get("padding"), style.paddingDp, 0, 64);
+        String size = attrs.get("size");
+        if (size != null && size.endsWith("sp")) {
+            float sp = number(size.substring(0, size.length() - 2), 0, 1, 256);
+            if (sp > 0) {
+                style.sizeSp = sp;
+                style.scale = 1;
+            }
+        } else if (size != null && size.endsWith("em")) {
+            float factor = number(size.substring(0, size.length() - 2), 1, 0.1f, 8);
+            style.scale = Math.max(0.1f, Math.min(8, style.scale * factor));
+        }
+    }
+
+    private static Integer color(String value, Integer fallback) {
+        if (value == null || !value.startsWith("#")) return fallback;
+        if (value.length() != 7 && value.length() != 9) return fallback;
+        for (int i = 1; i < value.length(); i++) {
+            if (Character.digit(value.charAt(i), 16) < 0) return fallback;
+        }
+        int argb = (int) Long.parseLong(value.substring(1), 16);
+        return value.length() == 7 ? argb | 0xFF000000 : argb;
+    }
+
+    private static float number(String raw, float fallback, float min, float max) {
+        if (raw == null || raw.length() > 16) return fallback;
+        try {
+            float n = Float.parseFloat(raw);
+            return n >= min && n <= max ? n : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    /** Registers an empty element such as {@code <vip level="5" alt="VIP"/>}. */
+    public synchronized TagTemplate registerInline(String name) {
+        if ("img".equals(name) || "br".equals(name)) throw new IllegalArgumentException("Reserved tag");
+        components.add(name);
+        clearCache();
+        return this;
+    }
+
+    /** Opt in only for deterministic rules. A zero capacity disables caching. */
+    public synchronized TagTemplate cacheSize(int entries) {
+        if (entries < 0 || entries > 256) throw new IllegalArgumentException("Expected 0..256 entries");
+        capacity = entries;
+        clearCache();
+        return this;
+    }
+
+    public synchronized void clearCache() { cache.clear(); }
+
+    public synchronized TagTemplate register(String name, Rule rule) {
+        clearCache();
         rules.put(name, rule);
         return this;
     }
 
     /** Unknown tags preserve their contents. Invalid markup fails before any document is returned. */
     public Document parse(String fragment) {
+        return parse(fragment, Mode.STRICT);
+    }
+
+    public synchronized Document parse(String fragment, Mode mode) {
+        if (fragment == null || mode == null) throw new IllegalArgumentException("Missing input or mode");
+        if (fragment.length() > MAX_LENGTH) throw new IllegalArgumentException("Template exceeds 65536 characters");
+        String key = capacity == 0 || fragment.length() > 8192 ? null : fragment;
+        if (key != null) {
+            Cached hit = cache.get(key);
+            if (hit != null && hit.mode == mode) return hit.document;
+        }
+        Document result;
+        try {
+            result = parseXml(mode == Mode.LENIENT ? LooseMarkup.normalize(fragment) : fragment);
+        } catch (SAXException | IOException malformed) {
+            if (mode == Mode.STRICT) throw new IllegalArgumentException("Invalid tag template", malformed);
+            Handler plain = new Handler();
+            plain.stack.push(new Style());
+            plain.text.append(fragment);
+            plain.flush(null);
+            result = new Document(plain);
+        }
+        if (key != null) {
+            cache.put(key, new Cached(mode, result));
+            if (cache.size() > capacity) cache.remove(cache.keySet().iterator().next());
+        }
+        return result;
+    }
+
+    private Document parseXml(String fragment) throws SAXException, IOException {
         Handler handler = new Handler();
         // A synthetic root also makes declarations and DTDs invalid inside the fragment.
         InputSource input = new InputSource(new StringReader("<root>" + fragment + "</root>"));
         try {
             SAXParserFactory.newInstance().newSAXParser().parse(input, handler);
-        } catch (SAXException | IOException e) {
-            throw new IllegalArgumentException("Invalid tag template", e);
         } catch (ParserConfigurationException e) {
             throw new IllegalStateException("SAX parser unavailable", e);
         }
@@ -123,22 +260,28 @@ public final class TagTemplate {
                 stack.push(new Style());
                 return;
             }
+            if (stack.size() > MAX_DEPTH) throw new IllegalArgumentException("Tag depth exceeds 64");
             flush(null);
             Style style = new Style(stack.peek());
             Rule rule = rules.get(name);
-            if (rule != null) {
-                Map<String, String> values = new HashMap<>();
+            boolean image = "img".equals(name);
+            boolean component = components.contains(name);
+            Map<String, String> values = Collections.emptyMap();
+            if (rule != null || image || component) {
+                values = new HashMap<>();
                 for (int i = 0; i < attributes.getLength(); i++) {
                     values.put(attributes.getQName(i), attributes.getValue(i));
                 }
-                rule.apply(style, values);
+                if (rule != null) rule.apply(style, values);
             }
             stack.push(style);
             if ("br".equals(name)) text.append('\n');
-            if ("img".equals(name)) {
+            if (image || component) {
+                if (attributes.getValue("action") != null) style.action = attributes.getValue("action");
                 String alt = attributes.getValue("alt");
                 text.append(alt == null || alt.isEmpty() ? "\uFFFC" : alt);
-                flush(attributes.getValue("src"));
+                flush(image ? attributes.getValue("src") : null, component ? name : null,
+                        Collections.unmodifiableMap(new HashMap<>(values)));
             }
         }
 
@@ -152,8 +295,13 @@ public final class TagTemplate {
         }
 
         private void flush(String image) {
+            flush(image, null, Collections.emptyMap());
+        }
+
+        private void flush(String image, String component, Map<String, String> attrs) {
             if (start == text.length()) return;
-            runs.add(new Run(start, text.length(), stack.peek(), image));
+            if (runs.size() >= 4096) throw new IllegalArgumentException("Too many text ranges");
+            runs.add(new Run(start, text.length(), stack.peek(), image, component, attrs));
             start = text.length();
         }
     }

@@ -16,6 +16,12 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        if (providers.gradleProperty('useStaging').isPresent()) {
+            exclusiveContent {
+                forRepository { maven { url = uri('build/central-staging') } }
+                filter { includeGroup('io.github.soloong') }
+            }
+        }
         google()
         mavenCentral()
     }
@@ -24,3 +30,4 @@ dependencyResolutionManagement {
 rootProject.name = 'AndroidHtmlTag'
 include ':htmltag', ':demo'
 include ':core', ':htmltag-compose', ':comparison'
+include ':htmltag-ktx'

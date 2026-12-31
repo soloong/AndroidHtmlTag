@@ -1,0 +1,164 @@
+## htmltag-core
+public final class io.github.soloong.htmltag.TagTemplate {
+  public io.github.soloong.htmltag.TagTemplate();
+  public synchronized io.github.soloong.htmltag.TagTemplate registerInline(java.lang.String);
+  public synchronized io.github.soloong.htmltag.TagTemplate cacheSize(int);
+  public synchronized void clearCache();
+  public synchronized io.github.soloong.htmltag.TagTemplate register(java.lang.String, io.github.soloong.htmltag.TagTemplate$Rule);
+  public io.github.soloong.htmltag.TagTemplate$Document parse(java.lang.String);
+  public synchronized io.github.soloong.htmltag.TagTemplate$Document parse(java.lang.String, io.github.soloong.htmltag.TagTemplate$Mode);
+}
+public final class io.github.soloong.htmltag.TagTemplate$Document {
+  public final java.lang.String text;
+  public final java.util.List<io.github.soloong.htmltag.TagTemplate$Run> runs;
+}
+public final class io.github.soloong.htmltag.TagTemplate$Mode extends java.lang.Enum<io.github.soloong.htmltag.TagTemplate$Mode> {
+  public static final io.github.soloong.htmltag.TagTemplate$Mode STRICT;
+  public static final io.github.soloong.htmltag.TagTemplate$Mode LENIENT;
+  public static io.github.soloong.htmltag.TagTemplate$Mode[] values();
+  public static io.github.soloong.htmltag.TagTemplate$Mode valueOf(java.lang.String);
+}
+public interface io.github.soloong.htmltag.TagTemplate$Rule {
+  public abstract void apply(io.github.soloong.htmltag.TagTemplate$Style, java.util.Map<java.lang.String, java.lang.String>);
+}
+public final class io.github.soloong.htmltag.TagTemplate$Run {
+  public final int start;
+  public final int end;
+  public final java.lang.Integer color;
+  public final java.lang.Integer background;
+  public final boolean bold;
+  public final boolean italic;
+  public final boolean underline;
+  public final java.lang.String action;
+  public final java.lang.String image;
+  public final boolean strike;
+  public final boolean centered;
+  public final float sizeSp;
+  public final float scale;
+  public final float radiusDp;
+  public final float paddingDp;
+  public final java.lang.String component;
+  public final java.util.Map<java.lang.String, java.lang.String> attributes;
+}
+public final class io.github.soloong.htmltag.TagTemplate$Style {
+  public java.lang.Integer color;
+  public java.lang.Integer background;
+  public boolean bold;
+  public boolean italic;
+  public boolean underline;
+  public java.lang.String action;
+  public boolean strike;
+  public float sizeSp;
+  public float scale;
+  public float radiusDp;
+  public float paddingDp;
+}
+## htmltag
+public class com.apptest.htmltext.HtmlTagHandler implements android.text.Html$TagHandler,android.text.Html$ImageGetter,org.xml.sax.ContentHandler {
+  public com.apptest.htmltext.HtmlTagHandler();
+  public void registerTag(java.lang.String, com.apptest.htmltext.itag.HtmlTag);
+  public com.apptest.htmltext.itag.HtmlTag unregisterTag(java.lang.String);
+  public android.graphics.drawable.Drawable getDrawable(java.lang.String);
+  public void handleTag(boolean, java.lang.String, android.text.Editable, org.xml.sax.XMLReader);
+  public void startElement(java.lang.String, java.lang.String, java.lang.String, org.xml.sax.Attributes) throws org.xml.sax.SAXException;
+  public void endElement(java.lang.String, java.lang.String, java.lang.String) throws org.xml.sax.SAXException;
+  public void characters(char[], int, int) throws org.xml.sax.SAXException;
+  public void ignorableWhitespace(char[], int, int) throws org.xml.sax.SAXException;
+  public void processingInstruction(java.lang.String, java.lang.String) throws org.xml.sax.SAXException;
+  public void skippedEntity(java.lang.String) throws org.xml.sax.SAXException;
+  public void setDocumentLocator(org.xml.sax.Locator);
+  public void startDocument() throws org.xml.sax.SAXException;
+  public void endDocument() throws org.xml.sax.SAXException;
+  public void startPrefixMapping(java.lang.String, java.lang.String) throws org.xml.sax.SAXException;
+  public void endPrefixMapping(java.lang.String) throws org.xml.sax.SAXException;
+}
+public abstract class com.apptest.htmltext.itag.HtmlTag {
+  public com.apptest.htmltext.itag.HtmlTag(android.content.Context);
+  public android.content.Context getContext();
+  public static int getHtmlColor(java.lang.String);
+  public static int parseHtmlColor(java.lang.String);
+  public static <T> T getLast(android.text.Spanned, java.lang.Class<T>);
+  public abstract void startHandleTag(android.text.Editable, org.xml.sax.Attributes);
+  public abstract void endHandleTag(android.text.Editable);
+}
+public final class com.apptest.htmltext.span.BaselineImageSpan extends android.text.style.ImageSpan {
+  public com.apptest.htmltext.span.BaselineImageSpan(android.graphics.drawable.Drawable);
+  public com.apptest.htmltext.span.BaselineImageSpan(android.graphics.drawable.Drawable, java.lang.String);
+  public int getSize(android.graphics.Paint, java.lang.CharSequence, int, int, android.graphics.Paint$FontMetricsInt);
+  public void draw(android.graphics.Canvas, java.lang.CharSequence, int, int, float, int, int, int, android.graphics.Paint);
+}
+public final class com.apptest.htmltext.span.CenteredImageSpan extends android.text.style.ImageSpan {
+  public com.apptest.htmltext.span.CenteredImageSpan(android.graphics.drawable.Drawable, java.lang.String);
+  public int getSize(android.graphics.Paint, java.lang.CharSequence, int, int, android.graphics.Paint$FontMetricsInt);
+  public void draw(android.graphics.Canvas, java.lang.CharSequence, int, int, float, int, int, int, android.graphics.Paint);
+}
+public class com.apptest.htmltext.span.TextFontSpan extends android.text.style.AbsoluteSizeSpan {
+  public static final int FontWidget_NORMAL;
+  public static final int FontWidget_BOLD;
+  public static final int TextDecoration_NONE;
+  public static final int TextDecoration_UNDERLINE;
+  public static final int TextDecoration_LINE_THROUGH;
+  public static final int TextDecoration_OVERLINE;
+  public com.apptest.htmltext.span.TextFontSpan(int, int, int);
+  public com.apptest.htmltext.span.TextFontSpan(android.os.Parcel);
+  public void writeToParcel(android.os.Parcel, int);
+  public void updateDrawState(android.text.TextPaint);
+  public void updateMeasureState(android.text.TextPaint);
+}
+public final class com.apptest.htmltext.tags.ClickableImageTag extends com.apptest.htmltext.itag.HtmlTag {
+  public com.apptest.htmltext.tags.ClickableImageTag(android.content.Context, android.text.Html$ImageGetter, com.apptest.htmltext.tags.ClickableImageTag$OnImageClickListener);
+  public void startHandleTag(android.text.Editable, org.xml.sax.Attributes);
+  public void endHandleTag(android.text.Editable);
+}
+public interface com.apptest.htmltext.tags.ClickableImageTag$OnImageClickListener {
+  public abstract void onImageClick(android.view.View, java.lang.String, java.lang.String);
+}
+public class com.apptest.htmltext.tags.SpanTag extends com.apptest.htmltext.itag.HtmlTag {
+  public com.apptest.htmltext.tags.SpanTag(android.content.Context);
+  public void startHandleTag(android.text.Editable, org.xml.sax.Attributes);
+  public void endHandleTag(android.text.Editable);
+}
+public class com.apptest.htmltext.tags.SpanTag$Background {
+  public com.apptest.htmltext.tags.SpanTag$Background(int);
+}
+public class com.apptest.htmltext.tags.SpanTag$Font {
+  public com.apptest.htmltext.tags.SpanTag$Font(int, int, int);
+}
+public final class io.github.soloong.htmltag.TextViewRenderer {
+  public static android.text.Spanned render(io.github.soloong.htmltag.TagTemplate$Document, io.github.soloong.htmltag.TextViewRenderer$OnAction);
+  public static android.text.Spanned render(io.github.soloong.htmltag.TagTemplate$Document, io.github.soloong.htmltag.TextViewRenderer$OnAction, io.github.soloong.htmltag.TextViewRenderer$Images);
+  public static android.text.Spanned render(io.github.soloong.htmltag.TagTemplate$Document, io.github.soloong.htmltag.TextViewRenderer$OnAction, io.github.soloong.htmltag.TextViewRenderer$Images, io.github.soloong.htmltag.TextViewRenderer$Components, android.content.res.Resources);
+}
+public interface io.github.soloong.htmltag.TextViewRenderer$Components {
+  public abstract android.text.style.ReplacementSpan resolve(io.github.soloong.htmltag.TagTemplate$Run);
+}
+public interface io.github.soloong.htmltag.TextViewRenderer$Images {
+  public abstract android.graphics.drawable.Drawable resolve(java.lang.String);
+}
+public interface io.github.soloong.htmltag.TextViewRenderer$OnAction {
+  public abstract void onAction(java.lang.String);
+}
+## htmltag-ktx
+public final class io.github.soloong.htmltag.TextViewTagsKt {
+  public static final void setHtmlTag(android.widget.TextView, java.lang.String, io.github.soloong.htmltag.TagTemplate, io.github.soloong.htmltag.TagTemplate$Mode, io.github.soloong.htmltag.TextViewRenderer$Components, kotlin.jvm.functions.Function2<? super java.lang.String, ? super kotlin.coroutines.Continuation<? super android.graphics.Bitmap>, ? extends java.lang.Object>, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>);
+  public static void setHtmlTag$default(android.widget.TextView, java.lang.String, io.github.soloong.htmltag.TagTemplate, io.github.soloong.htmltag.TagTemplate$Mode, io.github.soloong.htmltag.TextViewRenderer$Components, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, int, java.lang.Object);
+  public static final void setHtmlTag(android.widget.TextView, io.github.soloong.htmltag.TagTemplate$Document, io.github.soloong.htmltag.TextViewRenderer$Components, kotlin.jvm.functions.Function2<? super java.lang.String, ? super kotlin.coroutines.Continuation<? super android.graphics.Bitmap>, ? extends java.lang.Object>, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>);
+  public static void setHtmlTag$default(android.widget.TextView, io.github.soloong.htmltag.TagTemplate$Document, io.github.soloong.htmltag.TextViewRenderer$Components, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, int, java.lang.Object);
+}
+## htmltag-compose
+public final class io.github.soloong.htmltag.compose.HtmlTagTextKt {
+  public static final androidx.compose.ui.text.AnnotatedString toAnnotatedString(io.github.soloong.htmltag.TagTemplate$Document, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>);
+  public static androidx.compose.ui.text.AnnotatedString toAnnotatedString$default(io.github.soloong.htmltag.TagTemplate$Document, kotlin.jvm.functions.Function1, int, java.lang.Object);
+  public static final void HtmlTagText(java.lang.String, androidx.compose.ui.Modifier, androidx.compose.ui.text.TextStyle, io.github.soloong.htmltag.TagTemplate, io.github.soloong.htmltag.TagTemplate$Mode, io.github.soloong.htmltag.compose.InlineOptions, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void HtmlTagText(io.github.soloong.htmltag.TagTemplate$Document, androidx.compose.ui.Modifier, androidx.compose.ui.text.TextStyle, java.util.Map<java.lang.String, androidx.compose.foundation.text.InlineTextContent>, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void HtmlTagText(io.github.soloong.htmltag.TagTemplate$Document, io.github.soloong.htmltag.compose.InlineOptions, androidx.compose.ui.Modifier, androidx.compose.ui.text.TextStyle, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+}
+public final class io.github.soloong.htmltag.compose.InlineOptions {
+  public static final int $stable;
+  public io.github.soloong.htmltag.compose.InlineOptions(java.util.Map<java.lang.String, ? extends kotlin.jvm.functions.Function1<? super io.github.soloong.htmltag.TagTemplate$Run, androidx.compose.foundation.text.InlineTextContent>>, kotlin.jvm.functions.Function2<? super java.lang.String, ? super kotlin.coroutines.Continuation<? super android.graphics.Bitmap>, ? extends java.lang.Object>, java.util.Map<java.lang.String, androidx.compose.foundation.text.InlineTextContent>);
+  public io.github.soloong.htmltag.compose.InlineOptions(java.util.Map, kotlin.jvm.functions.Function2, java.util.Map, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.util.Map<java.lang.String, kotlin.jvm.functions.Function1<io.github.soloong.htmltag.TagTemplate$Run, androidx.compose.foundation.text.InlineTextContent>> getComponents();
+  public final kotlin.jvm.functions.Function2<java.lang.String, kotlin.coroutines.Continuation<? super android.graphics.Bitmap>, java.lang.Object> getImageLoader();
+  public final java.util.Map<java.lang.String, androidx.compose.foundation.text.InlineTextContent> getImages();
+  public io.github.soloong.htmltag.compose.InlineOptions();
+}

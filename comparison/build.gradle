@@ -10,6 +10,9 @@ android {
     defaultConfig {
         minSdk 21
         targetSdk 35
+        versionCode 3
+        versionName '1.0.0'
+        testInstrumentationRunner "io.github.soloong.htmltag.demo.TemplateChecks"
     }
     buildFeatures { compose true }
     compileOptions {
@@ -20,7 +23,10 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8) } }
 
 dependencies {
-    implementation project(':htmltag')
-    implementation project(':htmltag-compose')
+    debugImplementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation(providers.gradleProperty('useStaging').isPresent()
+            ? 'io.github.soloong:htmltag-ktx:1.0.0' : project(':htmltag-ktx'))
+    implementation(providers.gradleProperty('useStaging').isPresent()
+            ? 'io.github.soloong:htmltag-compose:1.0.0' : project(':htmltag-compose'))
     implementation 'androidx.activity:activity-compose:1.10.1'
 }
